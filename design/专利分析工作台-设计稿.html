@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专利分析工作台 · 设计稿</title>
+<style>
+  :root {
+    --navy: #12324a;
+    --navy-2: #1a4563;
+    --ink: #16304a;
+    --text: #1c2b3a;
+    --muted: #5b6b7c;
+    --line: #d5dde8;
+    --line-soft: #e6edf4;
+    --page: #f3f6f9;
+    --card: #ffffff;
+    --fill: #eef3f8;
+    --accent: #1f6aa5;
+    --accent-soft: #e8f2fa;
+    --amber: #b45309;
+    --amber-soft: #fff6ea;
+    --ok: #166534;
+    --ok-soft: #ecf8f0;
+    --danger: #b91c1c;
+    --danger-soft: #fdecec;
+    --sidebar: 232px;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "Menlo", "Consolas", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    color: var(--text);
+    background: var(--page);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .app { display: grid; grid-template-columns: var(--sidebar) 1fr; min-height: 100vh; }
+  .side {
+    background: var(--navy);
+    color: #e8eef4;
+    padding: 20px 14px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .brand { padding: 4px 10px 8px; }
+  .brand .kicker { font-size: 11px; letter-spacing: 0.12em; color: #9eb4c6; }
+  .brand h1 { margin: 6px 0 0; font-size: 18px; font-weight: 650; letter-spacing: 0.02em; }
+  .brand p { margin: 6px 0 0; font-size: 12px; color: #b7c7d4; }
+  .nav-group { display: flex; flex-direction: column; gap: 2px; }
+  .nav-label { padding: 8px 10px 4px; font-size: 11px; letter-spacing: 0.08em; color: #8aa0b3; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 8px;
+    width: 100%; text-align: left;
+    background: transparent; border: 0; color: #d5e1ea;
+    padding: 9px 10px; border-radius: 6px;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .nav-btn[aria-current="page"] { background: #fff; color: var(--navy); font-weight: 650; }
+  .side-foot { margin-top: auto; padding: 10px; font-size: 12px; color: #9eb4c6; line-height: 1.55; }
+  .main { min-width: 0; display: flex; flex-direction: column; }
+  .top {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 24px 12px;
+    display: flex; flex-wrap: wrap; gap: 12px 20px;
+    align-items: flex-end; justify-content: space-between;
+  }
+  .top h2 { margin: 0; font-size: 20px; font-weight: 650; color: var(--ink); }
+  .top .sub { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field span { font-size: 11px; color: var(--muted); }
+  select, input[type="text"], input[type="number"] {
+    min-height: 36px; border: 1px solid var(--line); border-radius: 6px;
+    background: #fff; padding: 0 10px;
+  }
+  .qset { display: flex; gap: 6px; }
+  .qset label {
+    display: inline-flex; align-items: center; gap: 4px;
+    min-height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff;
+  }
+  .content { padding: 18px 24px 48px; }
+  .banner {
+    background: var(--amber-soft); color: #7c3d09; border: 1px solid #f0d3a8;
+    border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; font-size: 12px;
+  }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+  }
+  .card h3 { margin: 0 0 10px; font-size: 14px; font-weight: 650; color: var(--ink); }
+  .kpi .label { color: var(--muted); font-size: 12px; }
+  .kpi .value { margin-top: 4px; font-size: 26px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .kpi .meta { margin-top: 4px; color: var(--muted); font-size: 12px; }
+  .kpi .link { margin-top: 10px; }
+  .hero {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px;
+  }
+  .hero .big { font-size: 36px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hero .card { min-height: 168px; display: flex; flex-direction: column; }
+  .hero .card .link { margin-top: auto; padding-top: 12px; }
+  .remain-ok { color: var(--ok); }
+  .hero-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  .bar-track { height: 8px; background: var(--fill); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+  .bar-fill { height: 100%; background: var(--accent); }
+  .stack { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--fill); }
+  .stack i { display: block; height: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 99px; margin-right: 6px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 8px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; background: #f8fafc; }
+  td.num, th.num { text-align: right; }
+  tbody tr:hover { background: #f7fafc; }
+  tbody tr.clickable { cursor: pointer; }
+  .tag {
+    display: inline-block; border-radius: 99px; padding: 1px 8px; font-size: 12px; border: 1px solid transparent;
+  }
+  .tag.ok { color: var(--ok); background: var(--ok-soft); border-color: #b7e0c4; }
+  .tag.warn { color: var(--amber); background: var(--amber-soft); border-color: #f0d3a8; }
+  .tag.bad { color: var(--danger); background: var(--danger-soft); border-color: #f0b8b8; }
+  .tag.info { color: #1e3a8a; background: #eff4ff; border-color: #c5d4f5; }
+  .tag.mute { color: #334155; background: #f1f5f9; border-color: #d5dde8; }
+  .btn {
+    min-height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line); background: #fff;
+  }
+  .btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn.ghost { background: transparent; }
+  .btn.danger { color: var(--danger); border-color: #f0b8b8; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  td input[type="text"], td input[type="number"], td select { width: 100%; min-width: 72px; }
+  .add-grid { display: grid; grid-template-columns: minmax(180px, 1.6fr) minmax(90px, 0.7fr) minmax(110px, 0.8fr) auto; gap: 8px; align-items: end; margin-top: 12px; }
+  .msg { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: var(--ok-soft); color: var(--ok); border: 1px solid #b7e0c4; font-size: 12px; }
+  .bars { display: flex; flex-direction: column; gap: 8px; }
+  .bar-row { display: grid; grid-template-columns: 88px 1fr 64px; gap: 8px; align-items: center; }
+  .bar-row .name { color: var(--muted); font-size: 12px; }
+  .bar-row .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-row.clickable, .chart-col.clickable, .legend button, .stack-hit, .pie-hit { cursor: pointer; }
+  button.bar-row, button.chart-col {
+    width: 100%; border: 0; background: transparent; text-align: inherit; color: inherit; font: inherit;
+  }
+  .bar-row.clickable { padding: 4px 0; border-radius: 6px; }
+  .bar-row.clickable:hover, .chart-col.clickable:hover { background: #f4f8fb; }
+  .hbar { height: 10px; background: var(--fill); border-radius: 99px; overflow: hidden; }
+  .hbar > span { display: block; height: 100%; background: var(--accent); }
+  .chart-wrap { display: grid; grid-template-columns: 176px 1fr; gap: 16px; align-items: center; }
+  .pie-svg { width: 176px; height: 176px; }
+  .pie-svg path { cursor: pointer; }
+  .pie-svg path:hover, .pie-svg path:focus { opacity: 0.86; }
+  .chart-cols { display: flex; align-items: flex-end; gap: 12px; height: 196px; padding-top: 8px; border-bottom: 1px solid var(--line); }
+  .chart-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; background: transparent; border: 0; padding: 0; }
+  .chart-col .val { font-size: 11px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .chart-col .shaft { width: 28px; max-width: 70%; background: var(--accent); border-radius: 3px 3px 0 0; }
+  .chart-col .pair { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 148px; width: 100%; }
+  .chart-col .pair i { display: block; width: 14px; border-radius: 3px 3px 0 0; }
+  .chart-col .lab { font-size: 12px; color: var(--muted); }
+  .axis-note, .drill-hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+  .legend button { border: 0; background: transparent; padding: 0; color: var(--muted); font-size: 12px; }
+  .legend button:hover { color: var(--ink); }
+  .stack-hit { display: flex; width: 100%; height: 10px; padding: 0; border: 0; border-radius: 99px; overflow: hidden; background: var(--fill); }
+  .stack-hit i { display: block; height: 100%; }
+  .section-gap { margin-top: 12px; }
+  .muted { color: var(--muted); }
+  .tiny { font-size: 12px; color: var(--muted); }
+  .drawer-mask {
+    position: fixed; inset: 0; background: rgba(18, 50, 74, 0.28); display: none; z-index: 20;
+  }
+  .drawer-mask.open { display: block; }
+  .drawer {
+    position: absolute; top: 0; right: 0; width: min(440px, 100%); height: 100%;
+    background: #fff; border-left: 1px solid var(--line); padding: 20px; overflow: auto;
+  }
+  .drawer.wide { width: min(920px, 100%); }
+  .drawer h3 { margin: 0 0 8px; }
+  .props { display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; margin: 12px 0; }
+  .props dt { color: var(--muted); }
+  .props dd { margin: 0; }
+  .upload {
+    border: 1px dashed #9aafc2; border-radius: 10px; padding: 28px; text-align: center; background: #f8fbfd;
+  }
+  .split-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .note-list { margin: 0; padding-left: 18px; color: var(--muted); }
+  @media (max-width: 1100px) {
+    .grid-4, .hero, .grid-3, .split-3, .add-grid { grid-template-columns: 1fr 1fr; }
+    .chart-wrap { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    .side { position: relative; }
+    .grid-4, .grid-2, .grid-3, .hero, .split-3, .add-grid, .chart-wrap { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="kicker">设计稿 · 模拟数据</div>
+      <h1>专利分析工作台</h1>
+      <p>澄川科技集团有限公司</p>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      本页全部主体、件数、金额、案件编号均为模拟，仅用于确认信息架构与界面。<br>
+      截至日 2026-12-18
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div>
+        <h2 id="pageTitle">分析工作台</h2>
+        <p class="sub" id="pageSub">从组合、状态、费用、维持四处总览，再下钻到专题。</p>
+      </div>
+      <div class="filters" id="filters"></div>
+    </header>
+    <div class="content" id="view"></div>
+  </div>
+</div>
+<div class="drawer-mask" id="mask" onclick="if(event.target.id==='mask') closeDrawer()">
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"></aside>
+</div>
+<script>
+const ORG = "澄川科技集团有限公司";
+const ENTITIES = [
+  { id: "zhizao", name: "澄川智造有限公司", short: "智造", cases: 1420, inv: 480, um: 680, des: 260, budget: 380, budgetY: { 2026: "380", 2027: "396", 2028: "410", 2029: "" }, feeApp: 228.4, feeMaint: 136.8, forecast: 365.2, reduction: "不减缓" },
+  { id: "dianzi", name: "澄川电子有限公司", short: "电子", cases: 680, inv: 250, um: 300, des: 130, budget: 180, budgetY: { 2026: "180", 2027: "188", 2028: "194", 2029: "" }, feeApp: 108.6, feeMaint: 61.4, forecast: 170.0, reduction: "减缓85%" },
+  { id: "cailiao", name: "澄川新材料有限公司", short: "材料", cases: 290, inv: 100, um: 110, des: 80, budget: 90, budgetY: { 2026: "90", 2027: "94", 2028: "98", 2029: "" }, feeApp: 46.2, feeMaint: 25.7, forecast: 71.9, reduction: "不减缓" },
+  { id: "ruanjian", name: "澄川软件有限公司", short: "软件", cases: 86, inv: 28, um: 28, des: 30, budget: 30, budgetY: { 2026: "30", 2027: "32", 2028: "34", 2029: "" }, feeApp: 16.0, feeMaint: 8.2, forecast: 24.2, reduction: "不减缓" },
+  { id: "none", name: "未归属", short: "未归属", cases: 4, inv: 2, um: 2, des: 0, budget: 0, budgetY: { 2026: "", 2027: "", 2028: "", 2029: "" }, feeApp: 0, feeMaint: 0, forecast: 0, reduction: "不减缓", locked: true }
+];
+const STATUS = [
+  ["维持", 1486], ["受理", 186], ["实审", 210], ["未缴年费", 142], ["维持待终止", 96],
+  ["届满", 88], ["办登", 54], ["放弃复审结案", 46], ["撰写", 42], ["权利终止", 28],
+  ["初审合格", 22], ["驳回", 18], ["结案", 16], ["复审", 14], ["撤回", 12],
+  ["已递交", 8], ["撤案", 6], ["主动撤回", 4], ["视为撤回", 2]
+];
+const STAGES = [
+  ["申报前", 42], ["在审", 458], ["办登", 54], ["维持", 1486], ["维持待终止", 96], ["届满", 88], ["其他停止", 256]
+];
+const TREND = [
+  { y: 2023, n: 312 }, { y: 2024, n: 348 }, { y: 2025, n: 376 }, { y: 2026, n: 294 }
+];
+const APP_Q = [
+  { q: "Q1", actual: 68, plan: 0, feeA: 86.2, feeP: 86.2 },
+  { q: "Q2", actual: 74, plan: 0, feeA: 94.8, feeP: 94.8 },
+  { q: "Q3", actual: 81, plan: 0, feeA: 103.5, feeP: 103.5 },
+  { q: "Q4", actual: 71, plan: 46, feeA: 90.5, feeP: 148.3 }
+];
+const MAINT_Q = [
+  { q: "Q1", occurred: 412, pending: 0, fee: 52.4 },
+  { q: "Q2", occurred: 438, pending: 0, fee: 55.1 },
+  { q: "Q3", occurred: 451, pending: 0, fee: 57.8 },
+  { q: "Q4", occurred: 186, pending: 297, fee: 61.2 }
+];
+const CASES = [
+  { id: "CC-2022-0841", app: "2022108842116", type: "发明", filed: "2022-04-18", status: "维持", entity: "智造", red: "不减缓", year: 5, next: "2027-04-18", amt: 1200, q: "2027 Q2", range: 1200 },
+  { id: "CC-2023-1102", app: "2023211098452", type: "实用新型", filed: "2023-09-02", status: "办登", entity: "电子", red: "不减缓", year: 4, next: "2027-01-12", amt: 900, q: "2027 Q1", range: 900 },
+  { id: "CC-2024-0318", app: "2024303182260", type: "外观设计", filed: "2024-03-11", status: "维持", entity: "材料", red: "不减缓", year: 3, next: "2027-03-11", amt: 600, q: "2027 Q1", range: 600 },
+  { id: "CC-2021-0560", app: "2021105601983", type: "发明", filed: "2021-06-22", status: "维持待终止", entity: "智造", red: "不减缓", year: 6, next: "—", amt: 0, q: "—", range: 0 },
+  { id: "CC-2025-0194", app: "2025101946731", type: "发明", filed: "2025-02-09", status: "实审", entity: "电子", red: "减缓85%", year: 2, next: "—", amt: 0, q: "—", range: 0 },
+  { id: "CC-2020-0772", app: "2020207724418", type: "实用新型", filed: "2020-11-30", status: "维持", entity: "智造", red: "不减缓", year: 7, next: "2027-11-30", amt: 1200, q: "2027 Q4", range: 1200 },
+  { id: "CC-2026-0048", app: "—", type: "发明", filed: "—", status: "撰写", entity: "软件", red: "不减缓", year: 0, next: "—", amt: 0, q: "2026 Q4", range: 0 },
+  { id: "CC-2018-1406", app: "2018114065529", type: "发明", filed: "2018-12-05", status: "维持", entity: "材料", red: "不减缓", year: 9, next: "2027-12-05", amt: 2000, q: "2027 Q4", range: 2000 },
+  { id: "CC-2024-0881", app: "2024218810047", type: "实用新型", filed: "2024-08-16", status: "受理", entity: "智造", red: "不减缓", year: 3, next: "—", amt: 0, q: "—", range: 0 },
+  { id: "CC-2016-0229", app: "2016102297740", type: "发明", filed: "2016-03-28", status: "届满", entity: "电子", red: "不减缓", year: 10, next: "—", amt: 0, q: "—", range: 0 },
+  { id: "CC-2025-0901", app: "2025109011882", type: "发明", filed: "2025-05-16", status: "实审", entity: "未归属", red: "不减缓", year: 2, next: "—", amt: 0, q: "2025 Q2", range: 0 },
+  { id: "CC-2024-0902", app: "2024209024410", type: "实用新型", filed: "2024-11-08", status: "维持", entity: "未归属", red: "不减缓", year: 3, next: "2027-11-08", amt: 900, q: "2027 Q4", range: 900 }
+];
+(function seedCases() {
+  const types = ["发明", "实用新型", "外观设计"];
+  const ents = ["智造", "电子", "材料", "软件"];
+  const pool = [
+    ["维持", "2026 Q1", 900], ["维持", "2026 Q2", 1200], ["维持", "2026 Q3", 2000], ["维持", "2026 Q4", 600],
+    ["实审", "—", 0], ["受理", "—", 0], ["办登", "2026 Q4", 900], ["维持待终止", "—", 0], ["届满", "—", 0], ["撰写", "2026 Q4", 0]
+  ];
+  for (let i = 0; i < 48; i++) {
+    const year = 2018 + (i % 9);
+    const type = types[i % 3];
+    const [status, q, amt] = pool[i % pool.length];
+    const month = String((i % 12) + 1).padStart(2, "0");
+    const day = String((i % 27) + 1).padStart(2, "0");
+    const filed = status === "撰写" ? "—" : `${year}-${month}-${day}`;
+    const qApply = status === "撰写" ? "2026 Q4" : `${year} Q${Math.ceil(Number(month) / 3)}`;
+    CASES.push({
+      id: `CC-${year}-${String(2000 + i).padStart(4, "0")}`,
+      app: status === "撰写" ? "—" : `${year}${type === "发明" ? "1" : type === "实用新型" ? "2" : "3"}${String(1000000 + i).slice(1)}`,
+      type, filed, status, entity: ents[i % 4], red: i % 7 === 0 ? "减缓85%" : "不减缓",
+      year: status === "撰写" ? 0 : Math.max(1, 2026 - year + 1),
+      next: amt ? `2026-${month}-${day}` : "—",
+      amt, q: q === "—" ? qApply : q, range: amt
+    });
+  }
+})();
+const BILLS = [
+  { id: "B-2611-03", kind: "申请费用账单", no: "SIM-APP-2026Q3-018", period: "2026 Q3", rows: 81, official: 128640, agency: 412800, matched: "79 / 未匹配 2", status: "生效" },
+  { id: "B-2611-04", kind: "维持费用账单", no: "SIM-ANN-2026Q3-006", period: "2026 Q3", rows: 451, official: 551200, agency: 15785, matched: "446 / 未匹配 5", status: "生效" },
+  { id: "B-2608-02", kind: "维持费用账单", no: "SIM-ANN-2026Q2-004", period: "2026 Q2", rows: 438, official: 528900, agency: 15330, matched: "438 / 未匹配 0", status: "已停用" }
+];
+const NAV = [
+  { group: "总览", items: [["home", "分析工作台"]] },
+  { group: "专利分析", items: [["portfolio", "组合分析"], ["status", "状态分析"], ["maintain", "维持经营"], ["cases", "案件台账"]] },
+  { group: "商务分析", items: [["fees", "费用分析"], ["apply", "申请费"], ["annuity", "维持费"], ["budget", "预算执行"], ["bills", "账单核对"]] },
+  { group: "作业与配置", items: [["alloc", "经营调配"], ["ingest", "数据接入"], ["rules", "规则参数"]] }
+];
+const TITLES = {
+  home: ["分析工作台", "从组合、状态、费用、维持四处总览，再下钻到专题。"],
+  portfolio: ["组合分析", "看件数、类型、主体和申请趋势。"],
+  status: ["状态分析", "看阶段漏斗和案件状态明细。"],
+  maintain: ["维持经营", "看年费阶段、放弃、届满和下期应缴。"],
+  cases: ["案件台账", "检索当前模拟案件，打开抽屉看年费时间线。"],
+  fees: ["费用分析", "申请费与维持费的实际、预测，以及已发生 / 待发生。"],
+  apply: ["申请费", "申请量、官费净额、代理费和计划件数。"],
+  annuity: ["维持费", "常规官费、办登官费和服务费。"],
+  budget: ["预算执行", "年度预算与全年预测对比。"],
+  bills: ["账单核对", "已出账金额、匹配结果和差异。"],
+  alloc: ["经营调配", "在同一页维护组织、主体、年度预算和预测件数。主体可增加、删除。"],
+  ingest: ["数据接入", "导入台账与账单。第一期映射使用配置文件。"],
+  rules: ["规则参数", "年费用国内现行标准，代理费和服务费为本组织模拟价。"]
+};
+
+const state = { page: "home", entity: "全部主体", year: "2026", q: [true, true, true, true], caseId: null, planEntity: "智造", notice: "" };
+
+function bizEntities() { return ENTITIES.filter((e) => e.id !== "none"); }
+function entityByShort(short) { return ENTITIES.find((e) => e.short === short); }
+
+function wan(n) { return n.toFixed(1); }
+function yuan(n) { return Math.round(n).toLocaleString("en-US"); }
+function sum(arr, key) { return arr.reduce((s, x) => s + x[key], 0); }
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+function renderNav() {
+  document.getElementById("nav").innerHTML = NAV.map(g => `
+    <div class="nav-group">
+      <div class="nav-label">${g.group}</div>
+      ${g.items.map(([id, label]) => `<button class="nav-btn" data-page="${id}" ${state.page===id?'aria-current="page"':""}>${label}</button>`).join("")}
+    </div>`).join("");
+}
+
+function renderFilters() {
+  const analysis = !["alloc", "ingest", "rules"].includes(state.page);
+  const box = document.getElementById("filters");
+  if (!analysis) { box.innerHTML = `<div class="tiny">作业页不受季度筛选影响</div>`; return; }
+  box.innerHTML = `
+    <label class="field"><span>主体</span>
+      <select id="entitySel">
+        <option>全部主体</option>
+        ${bizEntities().map(e => `<option ${state.entity===e.short?"selected":""}>${e.short}</option>`).join("")}
+      </select>
+    </label>
+    <label class="field"><span>年度</span>
+      <select id="yearSel">${["2026","2027","2028","2029"].map(y => `<option ${state.year===y?"selected":""}>${y}</option>`).join("")}</select>
+    </label>
+    <div class="field"><span>季度</span>
+      <div class="qset">${[1,2,3,4].map((n,i) => `<label><input type="checkbox" data-q="${i}" ${state.q[i]?"checked":""}> Q${n}</label>`).join("")}</div>
+    </div>`;
+}
+
+function kpi(label, value, meta, go) {
+  return `<article class="card kpi">
+    <div class="label">${label}</div>
+    <div class="value">${value}</div>
+    <div class="meta">${meta}</div>
+    ${go ? `<div class="link"><button class="btn ghost" data-page="${go}">查看明细</button></div>` : ""}
+  </article>`;
+}
+
+function hbars(rows, max, drillPrefix) {
+  return `<div class="bars">${rows.map(([name, n]) => `
+    <button type="button" class="bar-row clickable" data-drill="${esc(drillPrefix + ":" + name)}">
+      <div class="name">${name}</div>
+      <div class="hbar"><span style="width:${Math.max(4, n / max * 100)}%"></span></div>
+      <div class="n">${yuan(n)}</div>
+    </button>`).join("")}</div>
+    <p class="drill-hint">点击条目查看对应案件明细，并可导出。</p>`;
+}
+
+const PIE_COLORS = ["#1f6aa5", "#3d8b7a", "#c4a574", "#5b6b7c", "#9bb8cc"];
+
+function pieChart(slices, centerValue, centerLabel, drillPrefix) {
+  const total = slices.reduce((s, x) => s + x.value, 0) || 1;
+  const cx = 88, cy = 88, r = 72, ir = 44;
+  let a0 = -Math.PI / 2;
+  const arcs = slices.map((s, i) => {
+    const sweep = (s.value / total) * Math.PI * 2;
+    const a1 = a0 + sweep;
+    const large = sweep > Math.PI ? 1 : 0;
+    const pt = (ang, rad) => [cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)];
+    const [x0, y0] = pt(a0, r);
+    const [x1, y1] = pt(a1, r);
+    const [x2, y2] = pt(a1, ir);
+    const [x3, y3] = pt(a0, ir);
+    a0 = a1;
+    const color = s.color || PIE_COLORS[i % PIE_COLORS.length];
+    return `<path class="pie-hit" data-drill="${esc(drillPrefix + ":" + s.label)}" tabindex="0" role="button" aria-label="${esc(s.label)}" d="M ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1} L ${x2} ${y2} A ${ir} ${ir} 0 ${large} 0 ${x3} ${y3} Z" fill="${color}"></path>`;
+  }).join("");
+  return `<div class="chart-wrap">
+    <svg class="pie-svg" viewBox="0 0 176 176" role="img" aria-label="${centerLabel}">
+      ${arcs}
+      <text x="88" y="84" text-anchor="middle" font-size="16" font-weight="650" fill="#16304a">${centerValue}</text>
+      <text x="88" y="102" text-anchor="middle" font-size="11" fill="#5b6b7c">${centerLabel}</text>
+    </svg>
+    <div class="legend">${slices.map((s, i) => {
+      const pct = s.pct || (s.value / total * 100).toFixed(1) + "%";
+      return `<button type="button" data-drill="${esc(drillPrefix + ":" + s.label)}"><i class="dot" style="background:${s.color || PIE_COLORS[i % PIE_COLORS.length]}"></i>${s.label} ${s.display || s.value} · ${pct}</button>`;
+    }).join("")}</div>
+  </div>
+  <p class="drill-hint">点击扇区或图例查看对应案件明细，并可导出。</p>`;
+}
+
+function colChart(rows, unit, drillPrefix) {
+  const max = Math.max(...rows.map((r) => r.value), 1);
+  return `<div class="chart-cols" role="group" aria-label="柱状趋势图，单位${unit}">
+    ${rows.map((r) => `<button type="button" class="chart-col clickable" data-drill="${esc(drillPrefix + ":" + r.label)}">
+      <div class="val">${r.display || r.value}</div>
+      <div class="shaft" style="height:${Math.max(6, r.value / max * 148)}px"></div>
+      <div class="lab">${r.label}</div>
+    </button>`).join("")}
+  </div>
+  <p class="axis-note">纵轴：${unit}。点击柱子查看对应案件明细，并可导出。</p>`;
+}
+
+function groupColChart(rows, series, unit, drillPrefix) {
+  const max = Math.max(...rows.flatMap((r) => series.map((s) => r[s.key])), 1);
+  return `<div class="chart-cols" role="group" aria-label="分组柱状图，单位${unit}">
+    ${rows.map((r) => `<button type="button" class="chart-col clickable" data-drill="${esc(drillPrefix + ":" + r.label)}">
+      <div class="pair">${series.map((s) => `<i title="${s.label} ${r[s.key]}" style="height:${Math.max(6, r[s.key] / max * 140)}px;background:${s.color}"></i>`).join("")}</div>
+      <div class="lab">${r.label}</div>
+    </button>`).join("")}
+  </div>
+  <div class="legend">${series.map((s) => `<span><i class="dot" style="background:${s.color}"></i>${s.label}</span>`).join("")}</div>
+  <p class="axis-note">纵轴：${unit}。点击季度柱组查看对应案件明细，并可导出。</p>`;
+}
+
+const TYPE_SLICES = [
+  { label: "发明", value: 860, display: "860 件" },
+  { label: "实用新型", value: 1120, display: "1,120 件" },
+  { label: "外观设计", value: 500, display: "500 件" }
+];
+const FEE_SLICES = [
+  { label: "申请官费净额", value: 102.8, display: "102.8 万", pct: "16.3%" },
+  { label: "申请代理费", value: 296.4, display: "296.4 万", pct: "46.9%" },
+  { label: "维持官费", value: 226.5, display: "226.5 万", pct: "35.9%" },
+  { label: "年费服务费", value: 5.6, display: "5.6 万", pct: "0.9%" }
+];
+
+function pageHome() {
+  return `
+    <div class="banner">模拟数据：组织、主体、件数和金额均为虚构，用于确认界面，不对应任何真实台账。</div>
+    <section class="hero">
+      <article class="card">
+        <h3>2026 年费用预测</h3>
+        <div class="big">631.3 <span style="font-size:16px;font-weight:500">万元</span></div>
+        <p class="tiny">已发生 412.6 万 · 待发生 218.7 万 · 口径为全年已发生 + 待发生</p>
+        <button type="button" class="stack-hit" data-drill="forecast:全年" aria-label="查看全年预测对应案件">
+          <i style="width:65.4%;background:#1f6aa5"></i>
+          <i style="width:34.6%;background:#9bb8cc"></i>
+        </button>
+        <div class="legend">
+          <button type="button" data-drill="forecast:已发生"><i class="dot" style="background:#1f6aa5"></i>已发生</button>
+          <button type="button" data-drill="forecast:待发生"><i class="dot" style="background:#9bb8cc"></i>待发生</button>
+        </div>
+        <p class="drill-hint">点击进度条或图例查看案件明细，并可导出。</p>
+      </article>
+      <article class="card">
+        <h3>预算执行</h3>
+        <div class="big">92.8%</div>
+        <p class="tiny">预算 680.0 万 · 全年预测 631.3 万</p>
+        <div class="bar-track"><div class="bar-fill" style="width:92.8%"></div></div>
+        <div class="link"><button class="btn" data-page="budget">查看预算执行</button></div>
+      </article>
+      <article class="card">
+        <h3>还可以用</h3>
+        <div class="big remain-ok">48.7 <span style="font-size:16px;font-weight:500">万元</span></div>
+        <p class="tiny">预算 680.0 − 全年预测 631.3 · 预测口径剩余额度</p>
+        <div class="bar-track"><div class="bar-fill" style="width:7.2%;background:#3d8b7a"></div></div>
+        <p class="hero-note">截至日账面还可动用 267.4 万，即预算减去已发生。</p>
+        <div class="link"><button class="btn" data-drill="remain:pending">查看待发生案件</button></div>
+      </article>
+    </section>
+    <section class="grid-4">
+      ${kpi("在册专利", "2,480 件", "发明 860 · 实用新型 1,120 · 外观 500", "portfolio")}
+      ${kpi("在审 / 办登", "512 件", "在审 458 · 办登 54", "status")}
+      ${kpi("年费阶段", "1,582 件", "维持 1,486 · 维持待终止 96", "maintain")}
+      ${kpi("下期应缴", "61.2 万元", "2026 Q4 维持官费，含待发生", "maintain")}
+    </section>
+    <section class="grid-2 section-gap">
+      <article class="card">
+        <h3>类型构成</h3>
+        ${pieChart(TYPE_SLICES, "2,480", "在册件数", "type")}
+      </article>
+      <article class="card">
+        <h3>费用构成（2026 预测）</h3>
+        ${pieChart(FEE_SLICES, "631.3", "万元", "fee")}
+      </article>
+    </section>
+    <section class="grid-2 section-gap">
+      <article class="card">
+        <h3>主体分布</h3>
+        ${hbars(ENTITIES.map(e => [e.short, e.cases]), Math.max(1, ...ENTITIES.map(e => e.cases)), "entity")}
+      </article>
+      <article class="card">
+        <h3>阶段结构</h3>
+        ${hbars(STAGES, 1486, "stage")}
+      </article>
+    </section>
+    <section class="grid-2 section-gap">
+      <article class="card">
+        <h3>申请趋势（件）</h3>
+        ${colChart(TREND.map(t => ({ label: String(t.y), value: t.y === 2026 ? 336 : t.n, display: t.y === 2026 ? "336" : String(t.n) })), "件", "trend")}
+        <p class="tiny">2026 年为截至日当年累计，含撰写中 42 件。</p>
+      </article>
+      <article class="card">
+        <h3>费用构成明细（万元）</h3>
+        <table>
+          <thead><tr><th>项目</th><th class="num">金额</th><th class="num">占比</th><th></th></tr></thead>
+          <tbody>
+            <tr class="clickable" data-drill="fee:申请官费净额"><td>申请官费净额</td><td class="num">102.8</td><td class="num">16.3%</td><td>明细</td></tr>
+            <tr class="clickable" data-drill="fee:申请代理费"><td>申请代理费</td><td class="num">296.4</td><td class="num">46.9%</td><td>明细</td></tr>
+            <tr class="clickable" data-drill="fee:维持官费"><td>维持官费</td><td class="num">226.5</td><td class="num">35.9%</td><td>明细</td></tr>
+            <tr class="clickable" data-drill="fee:年费服务费"><td>年费服务费</td><td class="num">5.6</td><td class="num">0.9%</td><td>明细</td></tr>
+            <tr><td>合计</td><td class="num">631.3</td><td class="num">100%</td><td></td></tr>
+          </tbody>
+        </table>
+      </article>
+    </section>`;
+}
+
+function pagePortfolio() {
+  return `
+    <div class="banner">模拟数据。筛选主体后，下列汇总仍展示全集团对照，便于确认版式。</div>
+    <section class="grid-4">
+      ${kpi("在册合计", "2,480 件", "当前模拟台账")}
+      ${kpi("发明", "860 件", "34.7%")}
+      ${kpi("实用新型", "1,120 件", "45.2%")}
+      ${kpi("外观设计", "500 件", "20.2%")}
+    </section>
+    <section class="grid-2 section-gap">
+      <article class="card">
+        <h3>类型构成</h3>
+        ${pieChart(TYPE_SLICES, "2,480", "在册件数", "type")}
+      </article>
+      <article class="card">
+        <h3>申请年趋势</h3>
+        ${colChart(TREND.map(t => ({ label: String(t.y), value: t.y === 2026 ? 336 : t.n, display: t.y === 2026 ? "336" : String(t.n) })), "件", "trend")}
+      </article>
+    </section>
+    <section class="grid-2 section-gap">
+      <article class="card">
+        <h3>按主体</h3>
+        <table>
+          <thead><tr><th>主体</th><th class="num">发明</th><th class="num">实用新型</th><th class="num">外观</th><th class="num">合计</th><th></th></tr></thead>
+          <tbody>
+            ${ENTITIES.map(e => `<tr class="clickable" data-drill="entity:${e.short}"><td>${e.name}</td><td class="num">${e.inv}</td><td class="num">${e.um}</td><td class="num">${e.des}</td><td class="num">${e.cases}</td><td>明细</td></tr>`).join("")}
+            <tr><td>合计</td><td class="num">860</td><td class="num">1,120</td><td class="num">500</td><td class="num">2,480</td><td></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="card">
+        <h3>申请年趋势明细</h3>
+        <table>
+          <thead><tr><th>年度</th><th class="num">申请量（件）</th><th>说明</th><th></th></tr></thead>
+          <tbody>
+            <tr class="clickable" data-drill="trend:2023"><td>2023</td><td class="num">312</td><td>模拟全年</td><td>明细</td></tr>
+            <tr class="clickable" data-drill="trend:2024"><td>2024</td><td class="num">348</td><td>模拟全年</td><td>明细</td></tr>
+            <tr class="clickable" data-drill="trend:2025"><td>2025</td><td class="num">376</td><td>模拟全年</td><td>明细</td></tr>
+            <tr class="clickable" data-drill="trend:2026"><td>2026</td><td class="num">294 + 42（撰写中）</td><td>截至 2026-12-18</td><td>明细</td></tr>
+          </tbody>
+        </table>
+      </article>
+    </section>`;
+}
+
+function pageStatus() {
+  return `
+    <section class="grid-4">
+      ${kpi("申报前", "42 件", "撰写中")}
+      ${kpi("在审", "458 件", "已递交至驳回")}
+      ${kpi("办登", "54 件", "待缴授予当年年费")}
+      ${kpi("已停止", "344 件", "届满及其他停止")}
+    </section>
+    <section class="grid-2 section-gap">
+      <article class="card"><h3>阶段漏斗</h3>${hbars(STAGES, 1486, "stage")}</article>
+      <article class="card">
+        <h3>案件状态</h3>
+        <table>
+          <thead><tr><th>状态</th><th class="num">件数</th><th>阶段</th><th></th></tr></thead>
+          <tbody>
+            ${STATUS.map(([s,n]) => `<tr class="clickable" data-drill="status:${s}"><td>${s}</td><td class="num">${n}</td><td>${stageOf(s)}</td><td>明细</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </article>
+    </section>`;
+}
+
+function stageOf(s) {
+  if (s === "撰写") return "申报前";
+  if (["已递交","受理","初审合格","实审","复审","驳回"].includes(s)) return "在审";
+  if (s === "办登") return "办登";
+  if (s === "维持") return "维持";
+  if (s === "维持待终止") return "维持待终止";
+  if (s === "届满") return "届满";
+  return "其他停止";
+}
+
+function pageMaintain() {
+  return `
+    <section class="grid-4">
+      ${kpi("维持", "1,486 件", "逐年缴纳年费")}
+      ${kpi("维持待终止", "96 件", "下一年度起不缴")}
+      ${kpi("年费评估放弃", "74 件", "仅保留当前年度未缴")}
+      ${kpi("届满", "88 件", "不再计年费")}
+    </section>
+    <section class="grid-2 section-gap">
+      <article class="card">
+        <h3>2026 年维持节奏</h3>
+        ${groupColChart(MAINT_Q.map(r => ({ label: r.q, occurred: r.occurred, pending: r.pending })), [
+          { key: "occurred", label: "已发生（笔）", color: "#1f6aa5" },
+          { key: "pending", label: "待发生（笔）", color: "#9bb8cc" }
+        ], "笔", "maintq")}
+        <table class="section-gap">
+          <thead><tr><th>季度</th><th class="num">已发生（笔）</th><th class="num">待发生（笔）</th><th class="num">官费（万元）</th><th></th></tr></thead>
+          <tbody>
+            ${MAINT_Q.map(r => `<tr class="clickable" data-drill="maintq:${r.q}"><td>${r.q}</td><td class="num">${r.occurred}</td><td class="num">${r.pending}</td><td class="num">${wan(r.fee)}</td><td>明细</td></tr>`).join("")}
+            <tr><td>合计</td><td class="num">1,487</td><td class="num">297</td><td class="num">226.5</td><td></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="card">
+        <h3>下期应缴摘要</h3>
+        <table>
+          <thead><tr><th>窗口</th><th class="num">笔数</th><th class="num">官费（万元）</th><th>动作</th></tr></thead>
+          <tbody>
+            <tr><td>2026 Q4 待缴</td><td class="num">297</td><td class="num">28.6</td><td>本季批次</td></tr>
+            <tr><td>其中办登</td><td class="num">41</td><td class="num">3.9</td><td>通知日后 30 天</td></tr>
+            <tr><td>2027 Q1 预告</td><td class="num">386</td><td class="num">49.2</td><td>含 1–2 月周年</td></tr>
+          </tbody>
+        </table>
+        <p class="tiny">1–2 月周年归入当年 Q1，3 月批次缴纳。</p>
+      </article>
+    </section>`;
+}
+
+function pageCases() {
+  return `
+    <div class="toolbar">
+      <input type="text" placeholder="搜索案件编号或申请号" aria-label="搜索案件" style="min-width:240px">
+      <select aria-label="类型"><option>全部类型</option><option>发明</option><option>实用新型</option><option>外观设计</option></select>
+      <select aria-label="状态"><option>全部状态</option><option>维持</option><option>办登</option><option>实审</option></select>
+      <button class="btn" id="exportCases">导出当前列表</button>
+    </div>
+    <article class="card">
+      <table>
+        <thead><tr>
+          <th>案件编号</th><th>申请号</th><th>类型</th><th>申请日</th><th>状态</th><th>主体</th><th>费减</th>
+          <th class="num">当前年度</th><th>下次应缴</th><th class="num">预计金额</th><th>归属季度</th>
+        </tr></thead>
+        <tbody>
+          ${CASES.map(c => `<tr class="clickable" data-case="${c.id}">
+            <td>${c.id}</td><td>${c.app}</td><td>${c.type}</td><td>${c.filed}</td><td>${c.status}</td>
+            <td>${c.entity}</td><td>${c.red}</td><td class="num">${c.year || "—"}</td><td>${c.next}</td>
+            <td class="num">${c.amt ? yuan(c.amt) : "—"}</td><td>${c.q}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+      <p class="tiny">点击一行打开案件抽屉。列表为模拟样本，不是全量 2,480 件。</p>
+    </article>`;
+}
+
+function pageFees() {
+  return `
+    <section class="grid-4">
+      ${kpi("全年预测", "631.3 万", "已发生 412.6 · 待发生 218.7")}
+      ${kpi("申请费预测", "399.2 万", "官费 102.8 · 代理费 296.4")}
+      ${kpi("维持费预测", "232.1 万", "官费 226.5 · 服务费 5.6")}
+      ${kpi("费减节省", "18.6 万", "按当前模拟费减标记")}
+    </section>
+    <section class="grid-2 section-gap">
+      <article class="card">
+        <h3>费用构成（2026 预测）</h3>
+        ${pieChart(FEE_SLICES, "631.3", "万元", "fee")}
+      </article>
+      <article class="card">
+        <h3>分季费用（万元）</h3>
+        ${groupColChart(APP_Q.map((r,i) => ({ label: r.q, apply: r.feeP, maint: MAINT_Q[i].fee })), [
+          { key: "apply", label: "申请预测", color: "#1f6aa5" },
+          { key: "maint", label: "维持官费", color: "#3d8b7a" }
+        ], "万元", "feeq")}
+      </article>
+    </section>
+    <article class="card section-gap">
+      <h3>分季费用明细（万元）</h3>
+      <table>
+        <thead><tr><th>季度</th><th class="num">申请实际</th><th class="num">申请预测</th><th class="num">维持官费</th><th class="num">合计预测</th><th></th></tr></thead>
+        <tbody>
+          ${APP_Q.map((r,i) => `<tr class="clickable" data-drill="feeq:${r.q}"><td>2026 ${r.q}</td><td class="num">${wan(r.feeA)}</td><td class="num">${wan(r.feeP)}</td><td class="num">${wan(MAINT_Q[i].fee)}</td><td class="num">${wan(r.feeP + MAINT_Q[i].fee + 1.4)}</td><td>明细</td></tr>`).join("")}
+        </tbody>
+      </table>
+    </article>
+    <article class="card section-gap">
+      <h3>按主体费用（2026 预测，万元）</h3>
+      <table>
+        <thead><tr><th>主体</th><th class="num">申请费</th><th class="num">维持费</th><th class="num">合计</th><th></th></tr></thead>
+        <tbody>
+          ${bizEntities().map(e => `<tr class="clickable" data-drill="entity:${e.short}"><td>${e.short}</td><td class="num">${wan(e.feeApp)}</td><td class="num">${wan(e.feeMaint)}</td><td class="num">${wan(e.forecast)}</td><td>明细</td></tr>`).join("")}
+          <tr><td>合计</td><td class="num">${wan(bizEntities().reduce((s,e)=>s+e.feeApp,0))}</td><td class="num">${wan(bizEntities().reduce((s,e)=>s+e.feeMaint,0))}</td><td class="num">${wan(bizEntities().reduce((s,e)=>s+e.forecast,0))}</td><td></td></tr>
+        </tbody>
+      </table>
+    </article>`;
+}
+
+function pageApply() {
+  return `
+    <section class="grid-2">
+      <article class="card">
+        <h3>实际申请</h3>
+        <div class="grid-2">
+          ${kpi("申请量", "294+42 件", "撰写中计入实际展示")}
+          ${kpi("官费净额", "86.4 万", "标准 97.1 万")}
+          ${kpi("代理费", "248.6 万", "按本组织模拟价目")}
+          ${kpi("费减节省", "10.7 万", "减缓 85%")}
+        </div>
+      </article>
+      <article class="card">
+        <h3>预测申请</h3>
+        <div class="grid-2">
+          ${kpi("申请量", "340+42 件", "实际 + 计划 46")}
+          ${kpi("官费净额", "102.8 万", "计划未填季度为 0")}
+          ${kpi("代理费", "296.4 万", "计划新案按均值")}
+          ${kpi("费减节省", "12.4 万", "计划费减按主体选择")}
+        </div>
+      </article>
+    </section>
+    <article class="card section-gap">
+      <h3>季度申请量</h3>
+      ${groupColChart(APP_Q.map(r => ({ label: r.q, actual: r.actual + (r.q === "Q4" ? 42 : 0), pred: r.actual + r.plan + (r.q === "Q4" ? 42 : 0) })), [
+        { key: "actual", label: "实际", color: "#9bb8cc" },
+        { key: "pred", label: "预测（实际+计划）", color: "#1f6aa5" }
+      ], "件", "applyq")}
+      <table class="section-gap">
+        <thead><tr><th>季度</th><th class="num">实际（件）</th><th class="num">计划（件）</th><th class="num">预测（件）</th><th></th></tr></thead>
+        <tbody>${APP_Q.map(r => `<tr class="clickable" data-drill="applyq:${r.q}"><td>${r.q}</td><td class="num">${r.actual}${r.q==="Q4"?"+42（撰写中）":""}</td><td class="num">${r.plan}</td><td class="num">${r.actual+r.plan}${r.q==="Q4"?"+42（撰写中）":""}</td><td>明细</td></tr>`).join("")}</tbody>
+      </table>
+    </article>`;
+}
+
+function pageAnnuity() {
+  return `
+    <section class="grid-4">
+      ${kpi("维持官费", "226.5 万", "常规 214.8 · 办登 11.7")}
+      ${kpi("服务费", "5.6 万", "40 元 / 件 / 次")}
+      ${kpi("已发生官费", "168.4 万", "截至日前")}
+      ${kpi("待发生官费", "58.1 万", "截至日后")}
+    </section>
+    <article class="card section-gap">
+      <h3>季度维持费</h3>
+      ${colChart([
+        { label: "Q1", value: 53.8, display: "53.8" },
+        { label: "Q2", value: 56.6, display: "56.6" },
+        { label: "Q3", value: 59.4, display: "59.4" },
+        { label: "Q4", value: 62.3, display: "62.3" }
+      ], "万元", "maintq")}
+      <table class="section-gap">
+        <thead><tr><th>季度</th><th class="num">常规官费（万）</th><th class="num">办登官费（万）</th><th class="num">服务费（万）</th><th class="num">笔数</th><th></th></tr></thead>
+        <tbody>
+          <tr class="clickable" data-drill="maintq:Q1"><td>Q1</td><td class="num">51.6</td><td class="num">0.8</td><td class="num">1.4</td><td class="num">412</td><td>明细</td></tr>
+          <tr class="clickable" data-drill="maintq:Q2"><td>Q2</td><td class="num">53.9</td><td class="num">1.2</td><td class="num">1.5</td><td class="num">438</td><td>明细</td></tr>
+          <tr class="clickable" data-drill="maintq:Q3"><td>Q3</td><td class="num">55.7</td><td class="num">2.1</td><td class="num">1.6</td><td class="num">451</td><td>明细</td></tr>
+          <tr class="clickable" data-drill="maintq:Q4"><td>Q4</td><td class="num">53.6</td><td class="num">7.6</td><td class="num">1.1</td><td class="num">483</td><td>明细</td></tr>
+        </tbody>
+      </table>
+    </article>
+    <article class="card section-gap">
+      <h3>专利年段（常规官费）</h3>
+      <table>
+        <thead><tr><th>年段</th><th class="num">发明（笔）</th><th class="num">实用新型（笔）</th><th class="num">外观（笔）</th><th class="num">官费（万）</th></tr></thead>
+        <tbody>
+          <tr><td>1–3 年</td><td class="num">86</td><td class="num">214</td><td class="num">132</td><td class="num">28.4</td></tr>
+          <tr><td>4–6 年</td><td class="num">124</td><td class="num">198</td><td class="num">96</td><td class="num">46.8</td></tr>
+          <tr><td>7–9 年</td><td class="num">118</td><td class="num">142</td><td class="num">54</td><td class="num">51.2</td></tr>
+          <tr><td>10–12 年</td><td class="num">96</td><td class="num">38</td><td class="num">12</td><td class="num">44.6</td></tr>
+          <tr><td>13 年以上</td><td class="num">72</td><td class="num">0</td><td class="num">8</td><td class="num">43.8</td></tr>
+        </tbody>
+      </table>
+    </article>`;
+}
+
+function pageBudget() {
+  return `
+    <section class="hero">
+      <article class="card">
+        <h3>2026 年预算执行</h3>
+        <div class="big">631.3 / 680.0</div>
+        <p class="tiny">预测占预算 92.8%</p>
+        <div class="bar-track"><div class="bar-fill" style="width:92.8%"></div></div>
+      </article>
+      <article class="card">
+        <h3>还可以用</h3>
+        <div class="big remain-ok">48.7 <span style="font-size:16px;font-weight:500">万元</span></div>
+        <p class="tiny">预算 680.0 − 全年预测 631.3</p>
+        <div class="bar-track"><div class="bar-fill" style="width:7.2%;background:#3d8b7a"></div></div>
+        <p class="hero-note">截至日账面还可动用 267.4 万。</p>
+        <div class="link"><button class="btn" data-drill="remain:pending">查看待发生案件</button></div>
+      </article>
+      <article class="card">
+        <h3>口径</h3>
+        <ul class="note-list">
+          <li>预算在经营调配页按主体 × 年度填写，单位万元。</li>
+          <li>未填预算的主体不参与对比。</li>
+          <li>预测含全部主体，含未单列预算的未归属案件费用。</li>
+        </ul>
+      </article>
+    </section>
+    <article class="card">
+      <h3>分主体预算</h3>
+      <table>
+        <thead><tr><th>主体</th><th class="num">预算（万）</th><th class="num">预测（万）</th><th class="num">差额（万）</th><th>状态</th></tr></thead>
+        <tbody>
+          ${bizEntities().map(e => {
+            const budget = Number(e.budgetY[2026] || 0);
+            const gap = budget - e.forecast;
+            const filled = e.budgetY[2026] !== "";
+            return `<tr><td>${e.short}</td><td class="num">${filled ? wan(budget) : "—"}</td><td class="num">${wan(e.forecast)}</td><td class="num">${filled ? wan(gap) : "—"}</td><td>${filled ? `<span class="tag ${gap >= 0 ? "ok" : "bad"}">${gap >= 0 ? "结余" : "超出"}</span>` : '<span class="tag mute">未填预算</span>'}</td></tr>`;
+          }).join("")}
+          <tr><td>合计</td><td class="num">${wan(bizEntities().reduce((s,e)=>s+Number(e.budgetY[2026]||0),0))}</td><td class="num">${wan(bizEntities().reduce((s,e)=>s+e.forecast,0))}</td><td class="num">${wan(bizEntities().reduce((s,e)=>s+Number(e.budgetY[2026]||0)-e.forecast,0))}</td><td><span class="tag info">按已填预算汇总</span></td></tr>
+        </tbody>
+      </table>
+    </article>`;
+}
+
+function pageBills() {
+  return `
+    <section class="grid-4">
+      ${kpi("生效账单", "2 批", "申请 1 · 维持 1")}
+      ${kpi("账单官费", "68.0 万", "已出账")}
+      ${kpi("预测对照", "66.4 万", "同所属期")}
+      ${kpi("差异", "1.6 万", "账单高于预测")}
+    </section>
+    <article class="card section-gap">
+      <div class="toolbar"><button class="btn primary">导入账单</button><button class="btn">导出核对结果</button></div>
+      <table>
+        <thead><tr><th>批次</th><th>类型</th><th>账单号</th><th>所属期</th><th class="num">明细</th><th class="num">官费</th><th class="num">代理/服务费</th><th>匹配</th><th>状态</th></tr></thead>
+        <tbody>
+          ${BILLS.map(b => `<tr>
+            <td>${b.id}</td><td>${b.kind}</td><td>${b.no}</td><td>${b.period}</td>
+            <td class="num">${b.rows}</td><td class="num">${yuan(b.official)}</td><td class="num">${yuan(b.agency)}</td>
+            <td>${b.matched}</td><td>${b.status === "生效" ? '<span class="tag ok">生效</span>' : '<span class="tag mute">已停用</span>'}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </article>
+    <article class="card section-gap">
+      <h3>差异摘录</h3>
+      <table>
+        <thead><tr><th>案件编号</th><th>类型</th><th>问题</th><th class="num">账单</th><th class="num">预测</th></tr></thead>
+        <tbody>
+          <tr><td>CC-2023-1102</td><td>申请费用账单</td><td>代理费与价目不一致</td><td class="num">4,100</td><td class="num">3,200</td></tr>
+          <tr><td>CC-2019-0633</td><td>维持费用账单</td><td>账单有、台账无</td><td class="num">1,200</td><td class="num">—</td></tr>
+          <tr><td>CC-2021-0560</td><td>维持费用账单</td><td>账单有、预测无</td><td class="num">1,200</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </article>`;
+}
+
+function planSeed(short) {
+  if (short === "智造") return { inv: 12, um: 16, des: 6, actInv: 18, actUm: 21, actDes: 9 };
+  return { inv: 0, um: 0, des: 0, actInv: 0, actUm: 0, actDes: 0 };
+}
+
+function pageAlloc() {
+  const plan = planSeed(state.planEntity);
+  return `
+    ${state.notice ? `<p class="msg">${state.notice}</p>` : ""}
+    <div class="toolbar" style="justify-content:space-between">
+      <p class="tiny" style="margin:0">组织、主体、预算、预测件数在本页一次保存。主体可增加或删除，保存后按当前台账重算。</p>
+      <button class="btn primary" id="saveAlloc">保存调配</button>
+    </div>
+    <article class="card">
+      <h3>组织</h3>
+      <div class="grid-3">
+        <label class="field"><span>组织名称</span><input type="text" value="澄川科技集团有限公司"></label>
+        <label class="field"><span>默认年度</span><input type="text" value="2026"></label>
+        <label class="field"><span>金额显示</span><select><option>万元，保留 1 位</option><option>元</option></select></label>
+      </div>
+    </article>
+    <article class="card section-gap">
+      <h3>主体</h3>
+      <p class="tiny">未归属由系统保留，不在此删除。删除主体后，其下模拟案件归入未归属。</p>
+      <table>
+        <thead><tr><th>主体全称</th><th>简称</th><th>部门归并规则</th><th>单独预算</th><th>计划费减</th><th></th></tr></thead>
+        <tbody>
+          ${bizEntities().map(e => `<tr>
+            <td><input type="text" data-ent-name="${e.id}" value="${esc(e.name)}"></td>
+            <td><input type="text" data-ent-short="${e.id}" value="${esc(e.short)}"></td>
+            <td>部门名前缀匹配</td>
+            <td>是</td>
+            <td><select data-ent-red="${e.id}"><option ${e.reduction==="不减缓"?"selected":""}>不减缓</option><option ${e.reduction==="减缓85%"?"selected":""}>减缓85%</option><option ${e.reduction==="减缓70%"?"selected":""}>减缓70%</option></select></td>
+            <td><button class="btn danger" data-del-ent="${e.id}">删除</button></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+      <div class="add-grid">
+        <label class="field"><span>新增主体全称</span><input type="text" id="newEntName" placeholder="例如 澄川装备有限公司"></label>
+        <label class="field"><span>简称</span><input type="text" id="newEntShort" placeholder="例如 装备"></label>
+        <label class="field"><span>计划费减</span><select id="newEntRed"><option>不减缓</option><option>减缓85%</option><option>减缓70%</option></select></label>
+        <button class="btn primary" id="addEnt">增加主体</button>
+      </div>
+    </article>
+    <article class="card section-gap">
+      <h3>年度预算（万元）</h3>
+      <table>
+        <thead><tr><th>主体</th><th class="num">2026</th><th class="num">2027</th><th class="num">2028</th><th class="num">2029</th></tr></thead>
+        <tbody>
+          ${bizEntities().map(e => `<tr>
+            <td>${e.short}</td>
+            <td class="num"><input type="number" data-budget="${e.id}-2026" value="${e.budgetY[2026]}"></td>
+            <td class="num"><input type="number" data-budget="${e.id}-2027" value="${e.budgetY[2027]}"></td>
+            <td class="num"><input type="number" data-budget="${e.id}-2028" value="${e.budgetY[2028]}"></td>
+            <td class="num"><input type="number" data-budget="${e.id}-2029" value="${e.budgetY[2029]}"></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </article>
+    <article class="card section-gap">
+      <h3>预测申请件数 · ${state.planEntity} · 2026</h3>
+      <p class="tiny">未填为 0。计划新案只产生申请费。请先选主体再录入。</p>
+      <div class="toolbar"><select id="planEntitySel" aria-label="计划主体">${bizEntities().map(e => `<option ${state.planEntity===e.short?"selected":""}>${e.short}</option>`).join("")}</select></div>
+      <table>
+        <thead><tr><th>类型</th><th class="num">Q1</th><th class="num">Q2</th><th class="num">Q3</th><th class="num">Q4</th><th class="num">实际对照（Q4）</th></tr></thead>
+        <tbody>
+          <tr><td>发明</td><td class="num"><input type="number" value="0"></td><td class="num"><input type="number" value="0"></td><td class="num"><input type="number" value="0"></td><td class="num"><input type="number" value="${plan.inv}"></td><td class="num">${plan.actInv}</td></tr>
+          <tr><td>实用新型</td><td class="num"><input type="number" value="0"></td><td class="num"><input type="number" value="0"></td><td class="num"><input type="number" value="0"></td><td class="num"><input type="number" value="${plan.um}"></td><td class="num">${plan.actUm}</td></tr>
+          <tr><td>外观设计</td><td class="num"><input type="number" value="0"></td><td class="num"><input type="number" value="0"></td><td class="num"><input type="number" value="0"></td><td class="num"><input type="number" value="${plan.des}"></td><td class="num">${plan.actDes}</td></tr>
+        </tbody>
+      </table>
+    </article>`;
+}
+
+function syncAllocFromDom() {
+  bizEntities().forEach((e) => {
+    const name = document.querySelector(`[data-ent-name="${e.id}"]`);
+    const short = document.querySelector(`[data-ent-short="${e.id}"]`);
+    const red = document.querySelector(`[data-ent-red="${e.id}"]`);
+    const oldShort = e.short;
+    if (name && name.value.trim()) e.name = name.value.trim();
+    if (short && short.value.trim()) e.short = short.value.trim();
+    if (red) e.reduction = red.value;
+    [2026, 2027, 2028, 2029].forEach((y) => {
+      const inp = document.querySelector(`[data-budget="${e.id}-${y}"]`);
+      if (inp) e.budgetY[y] = inp.value;
+    });
+    e.budget = Number(e.budgetY[2026] || 0);
+    if (oldShort !== e.short) {
+      CASES.forEach((c) => { if (c.entity === oldShort) c.entity = e.short; });
+      if (state.entity === oldShort) state.entity = e.short;
+      if (state.planEntity === oldShort) state.planEntity = e.short;
+    }
+  });
+}
+
+function addEntity() {
+  if (state.page === "alloc") syncAllocFromDom();
+  const name = document.getElementById("newEntName").value.trim();
+  const short = document.getElementById("newEntShort").value.trim();
+  const reduction = document.getElementById("newEntRed").value;
+  if (!name || !short) { state.notice = "请填写主体全称和简称。"; render(); return; }
+  if (["全部主体", "未归属"].includes(short) || ENTITIES.some((e) => e.short === short || e.name === name)) {
+    state.notice = "主体全称或简称已存在，或使用了保留名称。";
+    render();
+    return;
+  }
+  const id = "ent-" + Date.now();
+  const none = ENTITIES.find((e) => e.id === "none");
+  const row = { id, name, short, cases: 0, inv: 0, um: 0, des: 0, budget: 0, budgetY: { 2026: "", 2027: "", 2028: "", 2029: "" }, feeApp: 0, feeMaint: 0, forecast: 0, reduction };
+  ENTITIES.splice(ENTITIES.indexOf(none), 0, row);
+  state.planEntity = short;
+  state.notice = `已增加主体「${short}」。可继续填写预算和预测件数。`;
+  render();
+}
+
+function removeEntity(id) {
+  if (state.page === "alloc") syncAllocFromDom();
+  if (bizEntities().length <= 1) { state.notice = "至少保留一个主体。"; render(); return; }
+  const ent = ENTITIES.find((e) => e.id === id);
+  if (!ent || ent.locked) return;
+  const n = CASES.filter((c) => c.entity === ent.short).length + ent.cases;
+  const msg = n ? `删除主体「${ent.short}」？相关模拟案件将归入未归属。` : `删除主体「${ent.short}」？`;
+  if (!window.confirm(msg)) return;
+  CASES.forEach((c) => { if (c.entity === ent.short) c.entity = "未归属"; });
+  const none = ENTITIES.find((e) => e.id === "none");
+  none.cases += ent.cases;
+  none.inv += ent.inv;
+  none.um += ent.um;
+  none.des += ent.des;
+  ENTITIES.splice(ENTITIES.findIndex((e) => e.id === id), 1);
+  if (state.entity === ent.short) state.entity = "全部主体";
+  if (state.planEntity === ent.short) state.planEntity = bizEntities()[0].short;
+  state.notice = `已删除主体「${ent.short}」。`;
+  render();
+}
+
+function pageIngest() {
+  return `
+    <div class="banner">第一期字段映射使用配置文件。页面提供导入、校验和批次，映射编辑界面后续再做。</div>
+    <section class="grid-2">
+      <article class="card">
+        <h3>导入</h3>
+        <div class="toolbar">
+          <select aria-label="文件类型"><option>自动识别</option><option>台账</option><option>申请费用账单</option><option>维持费用账单</option></select>
+        </div>
+        <div class="upload">
+          <strong>将文件拖到此处，或选择文件</strong>
+          <p class="tiny">支持 xlsx / xls。台账按案件编号覆盖，本次未出现的案件保留。</p>
+          <button class="btn primary">选择文件</button>
+        </div>
+      </article>
+      <article class="card">
+        <h3>当前库</h3>
+        ${kpi("当前案件", "2,480 件", "最近一批接收 2,468 行")}
+        <div class="section-gap">${kpi("阻断", "3", "提示 11")}</div>
+      </article>
+    </section>
+    <article class="card section-gap">
+      <h3>最近一批校验</h3>
+      <table>
+        <thead><tr><th>行</th><th>案件编号</th><th>问题</th><th>处理</th></tr></thead>
+        <tbody>
+          <tr><td>128</td><td>—</td><td>缺少案件编号</td><td><span class="tag bad">拒收该行</span></td></tr>
+          <tr><td>406</td><td>CC-2024-0771</td><td>案件状态未配置映射</td><td><span class="tag bad">拒收该行</span></td></tr>
+          <tr><td>891</td><td>CC-2020-0144</td><td>年费阶段缺少申请日</td><td><span class="tag bad">拒收该行</span></td></tr>
+          <tr><td>1022</td><td>CC-2025-0308</td><td>费用承担部门未能归入主体</td><td><span class="tag warn">提示，归未归属</span></td></tr>
+        </tbody>
+      </table>
+    </article>
+    <article class="card section-gap">
+      <h3>导入批次</h3>
+      <table>
+        <thead><tr><th>批次</th><th>文件</th><th>规模</th><th>导入时间</th><th>截至日</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>L-20261218-02</td><td>模拟台账_20261218.xlsx</td><td>2,491 行，接收 2,468</td><td>2026-12-18 09:20</td><td>2026-12-18</td><td><span class="tag ok">当前生效</span></td></tr>
+          <tr><td>L-20261102-01</td><td>模拟台账_20261102.xlsx</td><td>2,436 行，接收 2,436</td><td>2026-11-02 16:08</td><td>2026-11-02</td><td>历史批次</td></tr>
+        </tbody>
+      </table>
+    </article>`;
+}
+
+function pageRules() {
+  return `
+    <div class="toolbar" style="justify-content:flex-end"><button class="btn primary">保存规则</button></div>
+    <section class="grid-2">
+      <article class="card">
+        <h3>申请官费（元）</h3>
+        <table>
+          <thead><tr><th>费用项</th><th class="num">发明</th><th class="num">实用新型</th><th class="num">外观</th></tr></thead>
+          <tbody>
+            <tr><td>申请费</td><td class="num">900</td><td class="num">500</td><td class="num">500</td></tr>
+            <tr><td>实质审查费</td><td class="num">2,500</td><td class="num">—</td><td class="num">—</td></tr>
+            <tr><td>公布印刷费</td><td class="num">50</td><td class="num">—</td><td class="num">—</td></tr>
+            <tr><td>权利要求附加费（第 11 项起）</td><td class="num">150 / 项</td><td class="num">150 / 项</td><td class="num">—</td></tr>
+            <tr><td>优先权要求费</td><td class="num">80 / 项</td><td class="num">80 / 项</td><td class="num">80 / 项</td></tr>
+          </tbody>
+        </table>
+        <p class="tiny">申请官费按国内现行标准，设计稿不改金额。</p>
+      </article>
+      <article class="card">
+        <h3>代理价目与服务费（元）</h3>
+        <table>
+          <thead><tr><th>项目</th><th class="num">本组织模拟价</th></tr></thead>
+          <tbody>
+            <tr><td>发明代理费</td><td class="num"><input type="number" value="5800"></td></tr>
+            <tr><td>实用新型代理费</td><td class="num"><input type="number" value="3200"></td></tr>
+            <tr><td>外观代理费</td><td class="num"><input type="number" value="1800"></td></tr>
+            <tr><td>外观每多一项</td><td class="num"><input type="number" value="1200"></td></tr>
+            <tr><td>优先权代理费</td><td class="num"><input type="number" value="120"></td></tr>
+            <tr><td>年费服务费</td><td class="num"><input type="number" value="40"></td></tr>
+          </tbody>
+        </table>
+        <p class="tiny">代理费和服务费为本组织模拟价，可在本页修改。年费和申请官费仍按国内现行标准。</p>
+      </article>
+    </section>
+    <article class="card section-gap">
+      <h3>年费阶梯（元 / 年）</h3>
+      <table>
+        <thead><tr><th>类型</th><th>专利年度</th><th class="num">标准年费</th></tr></thead>
+        <tbody>
+          <tr><td>发明</td><td>1–3</td><td class="num">900</td></tr>
+          <tr><td>发明</td><td>4–6</td><td class="num">1,200</td></tr>
+          <tr><td>发明</td><td>7–9</td><td class="num">2,000</td></tr>
+          <tr><td>发明</td><td>10–12</td><td class="num">4,000</td></tr>
+          <tr><td>发明</td><td>13–15</td><td class="num">6,000</td></tr>
+          <tr><td>发明</td><td>16–20</td><td class="num">8,000</td></tr>
+          <tr><td>实用新型</td><td>1–3</td><td class="num">600</td></tr>
+          <tr><td>实用新型</td><td>4–5</td><td class="num">900</td></tr>
+          <tr><td>实用新型</td><td>6–8</td><td class="num">1,200</td></tr>
+          <tr><td>实用新型</td><td>9–10</td><td class="num">2,000</td></tr>
+          <tr><td>外观设计</td><td>1–3</td><td class="num">600</td></tr>
+          <tr><td>外观设计</td><td>4–5</td><td class="num">900</td></tr>
+          <tr><td>外观设计</td><td>6–8</td><td class="num">1,200</td></tr>
+          <tr><td>外观设计</td><td>9–10</td><td class="num">2,000</td></tr>
+          <tr><td>外观设计（申请日 ≥ 2021-06-01）</td><td>11–15</td><td class="num">3,000</td></tr>
+        </tbody>
+      </table>
+      <p class="tiny">年费按国内现行标准。费减后为标准的 15% 或 30%，只在授权当年起 10 个专利年度内。</p>
+    </article>
+    <article class="card section-gap">
+      <h3>规则与偏移</h3>
+      <div class="grid-3">
+        <label class="field"><span>办登缴费偏移（天）</span><input type="number" value="30"></label>
+        <label class="field"><span>办登年度偏移（天）</span><input type="number" value="150"></label>
+        <label class="field"><span>提前缴费量（天）</span><input type="number" value="0"></label>
+      </div>
+      <ul class="note-list section-gap">
+        <li>已缴判断：已缴费年度达到该年，或周年日不晚于截至日。</li>
+        <li>放弃：只保留当前专利年度尚未缴纳的年费。</li>
+        <li>维持待终止：当前年度仍按已缴规则，下一年度起不缴。</li>
+        <li>截至日取最近一次导入日，页面不手填。</li>
+      </ul>
+    </article>`;
+}
+
+const PAGES = {
+  home: pageHome, portfolio: pagePortfolio, status: pageStatus, maintain: pageMaintain,
+  cases: pageCases, fees: pageFees, apply: pageApply, annuity: pageAnnuity,
+  budget: pageBudget, bills: pageBills, alloc: pageAlloc, ingest: pageIngest, rules: pageRules
+};
+
+function render() {
+  const [title, sub] = TITLES[state.page];
+  document.getElementById("pageTitle").textContent = title;
+  document.getElementById("pageSub").textContent = sub;
+  renderNav();
+  renderFilters();
+  document.getElementById("view").innerHTML = PAGES[state.page]();
+  if (state.page !== "alloc") state.notice = "";
+}
+
+function filedYear(c) {
+  if (!c.filed || c.filed === "—") return 2026;
+  return Number(c.filed.slice(0, 4));
+}
+function caseQuarter(c) {
+  const m = String(c.q || "").match(/Q[1-4]/);
+  if (m) return m[0];
+  if (c.filed && c.filed !== "—") return "Q" + Math.ceil(Number(c.filed.slice(5, 7)) / 3);
+  return "Q4";
+}
+function casesForDrill(key) {
+  const [kind, value] = key.split(":");
+  let rows = CASES.slice();
+  if (kind === "type") rows = rows.filter((c) => c.type === value);
+  else if (kind === "entity") rows = rows.filter((c) => c.entity === value);
+  else if (kind === "stage") rows = rows.filter((c) => stageOf(c.status) === value);
+  else if (kind === "status") rows = rows.filter((c) => c.status === value);
+  else if (kind === "trend") rows = rows.filter((c) => filedYear(c) === Number(value) || (value === "2026" && c.status === "撰写"));
+  else if (kind === "applyq") rows = rows.filter((c) => (filedYear(c) === 2026 || c.status === "撰写") && caseQuarter(c) === value);
+  else if (kind === "maintq") rows = rows.filter((c) => ["维持", "办登", "维持待终止"].includes(c.status) && caseQuarter(c) === value);
+  else if (kind === "feeq") rows = rows.filter((c) => caseQuarter(c) === value && (filedYear(c) === 2026 || ["维持", "办登", "撰写"].includes(c.status)));
+  else if (kind === "fee" && value === "申请官费净额") rows = rows.filter((c) => filedYear(c) === 2026 || ["撰写", "实审", "受理"].includes(c.status));
+  else if (kind === "fee" && value === "申请代理费") rows = rows.filter((c) => filedYear(c) === 2026 || ["撰写", "实审", "受理"].includes(c.status));
+  else if (kind === "fee" && value === "维持官费") rows = rows.filter((c) => ["维持", "办登", "维持待终止"].includes(c.status));
+  else if (kind === "fee" && value === "年费服务费") rows = rows.filter((c) => c.status === "维持");
+  else if (kind === "forecast" && value === "已发生") rows = rows.filter((c) => ["维持", "办登"].includes(c.status) && ["Q1", "Q2", "Q3"].includes(caseQuarter(c)));
+  else if (kind === "forecast" && value === "待发生") rows = rows.filter((c) => c.amt > 0 && caseQuarter(c) === "Q4" || c.status === "撰写" || c.status === "办登");
+  else if (kind === "forecast") rows = rows.filter((c) => c.amt > 0 || filedYear(c) === 2026 || c.status === "撰写");
+  else if (kind === "remain") rows = rows.filter((c) => c.amt > 0 && caseQuarter(c) === "Q4" || ["办登", "撰写", "实审"].includes(c.status));
+  return rows;
+}
+function drillTitle(key) {
+  const [kind, value] = key.split(":");
+  const map = {
+    type: "类型 · " + value, entity: "主体 · " + value, stage: "阶段 · " + value, status: "状态 · " + value,
+    trend: "申请年 · " + value, applyq: "申请季度 · 2026 " + value, maintq: "维持季度 · 2026 " + value,
+    feeq: "费用季度 · 2026 " + value, fee: "费用构成 · " + value, forecast: "费用预测 · " + value,
+    remain: "预算剩余对应待发生案件"
+  };
+  return map[kind] || "案件明细";
+}
+function exportCaseRows(rows, filename) {
+  const header = ["案件编号", "申请号", "类型", "申请日", "状态", "主体", "费减", "当前年度", "下次应缴", "预计金额", "归属季度"];
+  const lines = [header.join(",")].concat(rows.map((c) => [c.id, c.app, c.type, c.filed, c.status, c.entity, c.red, c.year || "", c.next, c.amt || 0, c.q].map((v) => {
+    const s = String(v ?? "");
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }).join(",")));
+  const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function openDrill(key) {
+  const rows = casesForDrill(key);
+  state.drillKey = key;
+  state.caseId = null;
+  const drawer = document.getElementById("drawer");
+  drawer.classList.add("wide");
+  drawer.innerHTML = `
+    <div class="toolbar" style="justify-content:space-between">
+      <h3 id="drawerTitle">${drillTitle(key)}</h3>
+      <div class="toolbar" style="margin:0">
+        <button class="btn primary" id="exportDrill">导出案件明细</button>
+        <button class="btn" id="closeDrawer">关闭</button>
+      </div>
+    </div>
+    <p class="tiny">${rows.length ? `当前口径对应模拟样本 ${rows.length} 条。设计稿列表不是全量件数，导出文件与下列明细一致。` : "当前口径没有匹配的模拟样本。"}</p>
+    ${rows.length ? `<table>
+      <thead><tr>
+        <th>案件编号</th><th>申请号</th><th>类型</th><th>申请日</th><th>状态</th><th>主体</th>
+        <th class="num">当前年度</th><th>下次应缴</th><th class="num">预计金额</th><th>归属季度</th>
+      </tr></thead>
+      <tbody>
+        ${rows.map((c) => `<tr class="clickable" data-case="${c.id}">
+          <td>${c.id}</td><td>${c.app}</td><td>${c.type}</td><td>${c.filed}</td><td>${c.status}</td><td>${c.entity}</td>
+          <td class="num">${c.year || "—"}</td><td>${c.next}</td><td class="num">${c.amt ? yuan(c.amt) : "—"}</td><td>${c.q}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>
+    <p class="tiny">点击一行打开单件案件抽屉。</p>` : ""}`;
+  document.getElementById("mask").classList.add("open");
+}
+
+function openDrawer(id) {
+  const c = CASES.find(x => x.id === id);
+  if (!c) return;
+  state.caseId = id;
+  document.getElementById("drawer").classList.remove("wide");
+  document.getElementById("drawer").innerHTML = `
+    <div class="toolbar" style="justify-content:space-between">
+      <h3 id="drawerTitle">${c.id}</h3>
+      <button class="btn" id="closeDrawer">关闭</button>
+    </div>
+    <p class="tiny">${c.type} · ${c.status} · ${c.entity}</p>
+    <dl class="props">
+      <dt>申请号</dt><dd>${c.app}</dd>
+      <dt>申请日</dt><dd>${c.filed}</dd>
+      <dt>费减</dt><dd>${c.red}</dd>
+      <dt>当前年度</dt><dd>${c.year || "—"}</dd>
+      <dt>下次应缴</dt><dd>${c.next}</dd>
+      <dt>预计金额</dt><dd>${c.amt ? yuan(c.amt) + " 元" : "—"}</dd>
+    </dl>
+    <h3>维持官费时间线</h3>
+    <table>
+      <thead><tr><th>年度</th><th>应缴</th><th class="num">官费</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>2026</td><td>${c.next === "—" ? "—" : "2026-12"}</td><td class="num">${c.amt ? yuan(c.amt) : "—"}</td><td>${c.amt ? "待发生 / 已发生视截至日" : "本年不计"}</td></tr>
+        <tr><td>2027</td><td>${c.q}</td><td class="num">${c.amt ? yuan(c.amt) : "—"}</td><td>${c.status === "维持" ? "预测" : "不计"}</td></tr>
+        <tr><td>2028</td><td>${c.status === "维持" ? "按周年" : "—"}</td><td class="num">${c.amt ? yuan(c.amt) : "—"}</td><td>${c.status === "维持" ? "预测" : "不计"}</td></tr>
+      </tbody>
+    </table>
+    <p class="tiny">服务费不进入时间线表。案件为模拟样本。</p>`;
+  document.getElementById("mask").classList.add("open");
+}
+function closeDrawer() {
+  document.getElementById("mask").classList.remove("open");
+  document.getElementById("drawer").classList.remove("wide");
+  state.caseId = null;
+  state.drillKey = null;
+}
+
+document.addEventListener("click", (e) => {
+  const pageBtn = e.target.closest("[data-page]");
+  if (pageBtn) { state.page = pageBtn.getAttribute("data-page"); render(); }
+  const drill = e.target.closest("[data-drill]");
+  if (drill) openDrill(drill.getAttribute("data-drill"));
+  const row = e.target.closest("[data-case]");
+  if (row) openDrawer(row.getAttribute("data-case"));
+  if (e.target.id === "closeDrawer") closeDrawer();
+  if (e.target.id === "exportDrill" && state.drillKey) exportCaseRows(casesForDrill(state.drillKey), `案件明细_${drillTitle(state.drillKey).replace(/\s+/g, "_")}.csv`);
+  if (e.target.id === "exportCases") exportCaseRows(CASES, "案件台账_模拟样本.csv");
+  if (e.target.id === "addEnt") addEntity();
+  const del = e.target.closest("[data-del-ent]");
+  if (del) removeEntity(del.getAttribute("data-del-ent"));
+  if (e.target.id === "saveAlloc") { syncAllocFromDom(); state.notice = "调配已保存。主体、预算和计划已更新。"; render(); }
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id === "entitySel") state.entity = e.target.value;
+  if (e.target.id === "yearSel") state.year = e.target.value;
+  if (e.target.id === "planEntitySel") { syncAllocFromDom(); state.planEntity = e.target.value; render(); }
+  if (e.target.dataset.q != null) {
+    const i = Number(e.target.dataset.q);
+    const next = state.q.slice();
+    next[i] = e.target.checked;
+    if (next.some(Boolean)) state.q = next;
+    else e.target.checked = true;
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeDrawer();
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-drill]")) {
+    e.preventDefault();
+    openDrill(e.target.getAttribute("data-drill"));
+  }
+});
+render();
+</script>
+</body>
+</html>

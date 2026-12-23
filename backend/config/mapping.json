@@ -1,0 +1,25 @@
+{
+  "case_no": "案件编号",
+  "app_no": "申请号",
+  "patent_type": "专利类型",
+  "status": "案件状态",
+  "department": "费用承担部门",
+  "filing_date": "申请日",
+  "submit_date": "递交日",
+  "grant_date": "授权日",
+  "notice_date": "授权通知日",
+  "applicant_count": "申请人数量",
+  "reduction_rule": "费减规则",
+  "claim_count": "权利要求数",
+  "spec_pages": "说明书页数",
+  "design_items": "外观项数",
+  "priority_count": "优先权项数",
+  "annuity_paid_year": "已缴年费年度",
+  "annuity_eval": "年费评估",
+  "entity_prefix": {
+    "澄川智造": "智造",
+    "澄川电子": "电子",
+    "澄川新材料": "材料",
+    "澄川软件": "软件"
+  }
+}
